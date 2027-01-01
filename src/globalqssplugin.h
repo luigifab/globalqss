@@ -1,8 +1,8 @@
 /**
  * Created M/25/11/2025
- * Updated J/01/01/2026
+ * Updated V/13/03/2026
  *
- * Copyright 2025-2026 | Fabrice Creuzot (luigifab) <code~luigifab~fr>
+ * Copyright 2025-2027 | Fabrice Creuzot (luigifab) <code~luigifab~fr>
  * https://github.com/luigifab/globalqss
  * https://www.luigifab.fr/gtkqt/globalqss
  *
@@ -17,19 +17,20 @@
  * GNU General Public License (GPL) for more details.
  */
 
-#include "globalqssplugin.h"
-#include "globalqss.h"
+#ifndef GLOBALQSSPLUGIN_H
+#define GLOBALQSSPLUGIN_H
 
-GlobalQSSPlugin::GlobalQSSPlugin(QObject *parent) : QStylePlugin(parent) {
+#include <QStylePlugin>
 
-}
+class GlobalQSSPlugin : public QStylePlugin
+{
+	Q_OBJECT
+	Q_PLUGIN_METADATA(IID "org.qt-project.Qt.QStyleFactoryInterface" FILE "globalqssplugin.json")
 
-QStringList GlobalQSSPlugin::keys() const {
-	return { "GlobalQSS" };
-}
+public:
+	GlobalQSSPlugin(QObject *parent = nullptr);
+	QStringList keys() const;
+	QStyle *create(const QString &key) override;
+};
 
-QStyle *GlobalQSSPlugin::create(const QString &key) {
-
-	// QT_STYLE_OVERRIDE=GlobalQSS
-	return (key.compare("GlobalQSS", Qt::CaseInsensitive) == 0) ? new GlobalQSS : nullptr;
-}
+#endif

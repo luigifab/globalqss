@@ -1,8 +1,8 @@
 /**
  * Created M/25/11/2025
- * Updated J/11/06/2026
+ * Updated D/13/12/2026
  *
- * Copyright 2025-2026 | Fabrice Creuzot (luigifab) <code~luigifab~fr>
+ * Copyright 2025-2027 | Fabrice Creuzot (luigifab) <code~luigifab~fr>
  * https://github.com/luigifab/globalqss
  * https://www.luigifab.fr/gtkqt/globalqss
  *
@@ -24,12 +24,18 @@
 #include <QDebug>
 #include <QDir>
 #include <QFile>
+#include <QIcon>
 #include <QProxyStyle>
+#include <QStandardPaths>
 #include <QString>
 #ifdef Q_OS_LINUX
 #include <QDBusConnection>
 #include <QDBusError>
+#include <QDBusMessage>
 #include <QProcess>
+#include <QProcessEnvironment>
+#include <pwd.h>
+#include <unistd.h>
 #endif
 
 class GlobalQSS : public QProxyStyle
@@ -37,18 +43,24 @@ class GlobalQSS : public QProxyStyle
 	Q_OBJECT
 	bool gqss_monitor = false;
 	bool gqss_applied = false;
+	QString original_sheet;
 
 public:
 	GlobalQSS() = default;
 	~GlobalQSS();
+#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
+	bool event(QEvent *e) override;
+#endif
 	void polish(QApplication *app) override;
 
 private:
-	QString readThemeName(QString path, QString key);
+	QString readThemeName(QString program, QStringList args);
 	QString readFile(QApplication *app, QDir dir, QString name);
 
+#ifdef Q_OS_LINUX
 private slots:
-	void onNotify(QString path);
+	void onNotify(const QDBusMessage &msg);
+#endif
 };
 
 #endif

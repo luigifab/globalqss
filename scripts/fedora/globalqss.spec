@@ -2,7 +2,7 @@
 %bcond qt6 1
 
 Name:          globalqss
-Version:       1.2.0
+Version:       2.0.0
 Release:       1%{?dist}
 Summary:       GlobalQSS style engine for Qt
 Summary(fr):   Moteur de style GlobalQSS pour Qt
@@ -10,29 +10,29 @@ License:       GPL-2.0-or-later
 URL:           https://github.com/luigifab/globalqss
 Source0:       %{url}/archive/v%{version}/%{name}-%{version}.tar.gz
 
-BuildRequires: aspell-fr
+
+
 BuildRequires: cmake
 BuildRequires: gcc-c++
 %if %{with qt5}
 BuildRequires: qt5-qtbase-devel
-Requires:      qt5-qtbase
-Recommends:    qt5-qtsvg
 %endif
 %if %{with qt6}
 BuildRequires: qt6-qtbase-devel
-Requires:      qt6-qtbase
-Recommends:    qt6-qtsvg
 %endif
-
 
 %if %{with qt5}
 %package -n qt5-globalqss
+Requires:      qt5-qtbase
+Recommends:    qt5-qtsvg
 Summary:       GlobalQSS style engine for Qt 5
 Summary(fr):   Moteur de style GlobalQSS pour Qt 5
 %endif
 
 %if %{with qt6}
 %package -n qt6-globalqss
+Requires:      qt6-qtbase
+Recommends:    qt6-qtsvg
 Summary:       GlobalQSS style engine for Qt 6
 Summary(fr):   Moteur de style GlobalQSS pour Qt 6
 %endif
@@ -108,13 +108,13 @@ Après la désinstallation, veillez à supprimer le fichier de config :
 %build
 %if %{with qt5}
  mkdir build-qt5 && pushd build-qt5
- %cmake -S ../src-5/
+ %cmake -S ../src/ -DQT_MAJOR=5
  %cmake_build
  popd
 %endif
 %if %{with qt6}
  mkdir build-qt6 && pushd build-qt6
- %cmake -S ../src-6/
+ %cmake -S ../src/ -DQT_MAJOR=6
  %cmake_build
  popd
 %endif
@@ -152,6 +152,9 @@ Après la désinstallation, veillez à supprimer le fichier de config :
 
 
 %changelog
+* Fri Jan 01 2027 Fabrice Creuzot <code@luigifab.fr> - 2.0.0-1
+- New upstream release
+
 * Tue Jul 07 2026 Fabrice Creuzot <code@luigifab.fr> - 1.2.0-1
 - New upstream release
 - Use cmake install

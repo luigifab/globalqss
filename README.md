@@ -2,14 +2,28 @@
 
 This engine allows theming of Qt applications using QSS files, similar to how GTK applications are themed with CSS files.
 
-It finds the theme name from the environment variable `GQSS_THEME`, or from MATE settings, or from GNOME settings. It supports theme reload on desktop theme change (via DBus).
+It finds the theme name from the environment variable `GQSS_THEME`, or from the current desktop settings (MATE, Cinnamon, Xfce, or GNOME settings also used by KDE, LXQt...). It supports theme reload on desktop theme change (via DBus). It does nothing when -stylesheet is used.
 
 ## Tips
 
+Standard theme files are:
+```
+~/.themes/<example>/qt5/qt.qss     ← required
+~/.themes/<example>/qt5/qt-rtl.qss
+~/.themes/<example>/qt5/*.qss
+...
+~/.themes/<example>/qt6/qt.qss     ← required
+~/.themes/<example>/qt6/qt-rtl.qss
+~/.themes/<example>/qt6/*.qss
+```
+
+When a theme is applied, you can override it with: `~/.config/qt5/qt.qss ~/.config/qt5/qt-rtl.qss ~/.config/qt6/qt.qss ~/.config/qt6/qt-rtl.qss`
+
 Just as CSS for GTK isn't really CSS, QSS for Qt isn't really CSS either, and it supports even fewer features, [read the docs](https://doc.qt.io/qt-6/stylesheet-reference.html).
 
-- Use `image: url("img/menu-checkbox-checked.svg");` for theme images
+- Use `image: url("[../]img/menu-checkbox-checked.svg");` for theme images
 - Use `image: url('/usr/share/icons/Adwaita/symbolic/ui/pan-down-symbolic.svg');` for system images
+- Use `image: url('iconTheme:16x16/actions/window-close.png');` for system icon images
 
 For an example, see [awf-qt](https://github.com/luigifab/awf-extended) and [human-theme](https://github.com/luigifab/human-theme).
 
@@ -17,11 +31,11 @@ For an example, see [awf-qt](https://github.com/luigifab/awf-extended) and [huma
 
 Use `*-rtl.qss` for file names.
 
-Starting from version 1.2.0 rtl files are loaded after the non-rtl files only when the Qt application is running in right-to-left mode. Previously, these files were always loaded but in reverse order, so if both files define the same property (for example `QWidget { margin }`), the non-rtl file overrides and the theme is ok.
+Starting from version 1.2.0, RTL files are loaded only when the Qt application is running in right-to-left mode, each one just after its non-rtl file (`a.qss`, `a-rtl.qss`, `b.qss`, `b-rtl.qss`). Previously, these files were always loaded but in reverse order, so if both files define the same property (for example `QWidget { margin }`), the non-rtl file overrides and the theme is ok.
 
 ## Installation
 
-It requires **Qt 5.10+** *(including 5.15)* or **Qt 6.0+** *(including 6.11)*.
+It requires **Qt 5.10+** *(including 5.15)* or **Qt 6.0+** *(including 6.12)*.
 
 > The road is long, but the way is free — we always have a choice.
 
@@ -41,17 +55,7 @@ Replace `apt`/`dnf` with your package manager, or use a graphical interface.
 #### Install via PPA
 
 ```bash
-# PPA: https://launchpad.net/~luigifab/+archive/ubuntu/packages
-# from Debian 12 you can use noble/questing (unix.stackexchange.com/a/669008/364800)
-#     Debian: focal for 10/buster, jammy for 11/bullseye, noble for 12/bookworm,
-#              plucky for 13/trixie, questing for 14/forky and 15/duke
-#     Devuan: focal for 3/beowulf, jammy for 4/chimaera, noble for 5/daedalus,
-#              plucky for 6/excalibur, questing for 7/freia and 8/gryphon and ceres
-# Linux Mint: focal for 20.x and 4/debbie, jammy for 21.x and 5/elsie,
-#              noble for 22.x and 6/faye, plucky for 7/gigi
-#   MX Linux: focal for 19.x, jammy for 21.x, noble for 23.x, questing for 25.x
-#   Trisquel: focal for nabia, jammy for aramo
-# Kali Linux: questing
+# https://launchpad.net/~luigifab/+archive/ubuntu/packages
 
 sudo add-apt-repository ppa:luigifab/packages
 sudo apt update
@@ -80,23 +84,21 @@ pub   rsa4096 2020-10-31 [SC]
       458B 0C46 D024 FD8C B8BC  99CD FFE5 BD43 9356 DF7D
 ```
 
-## Known issues & Dev
+## Dev
 
-You can set `GQSS_DEBUG=1` from command line to enable debug mode.\
-When the plugin has applied the theme, `GQSS_READY=yes` is set.
+You can set `GQSS_DEBUG=1` from the command line to enable debug mode.\
+When the plugin has applied the theme, the `GQSS_READY` property of `qApp` is `true`.
 
 From any program, you can reload the theme with:
 ```c++
-	if (qEnvironmentVariableIsSet("GQSS_SET")) {
-		//qputenv("GQSS_THEME", "[newThemeName]");
-		qputenv("GQSS_RELOAD", "yes");
+	if (qApp->property("GQSS_SET").toBool()) {
+		//qApp->setProperty("GQSS_THEME", "[newThemeName]");
+		qApp->setProperty("GQSS_RELOAD", true);
 		QApplication::style()->polish(qApp);
 		QApplication::processEvents();
-		window->adjustSize();
+		window->resize(window->minimumSizeHint());
 	}
 ```
-
-On Fedora with Qt 5, the GTK 3 platform theme _(qt5-qtbase-gui)_ works better than on Debian _(qt5-gtk-platformtheme)_, but the fonts remain blurry, see [bug 2459509](https://bugzilla.redhat.com/show_bug.cgi?id=2459509).
 
 #### VLC
 
@@ -106,12 +108,12 @@ The customize interface dialog can crash the program.
 
 Stay on version 3.1.1 to use the system theme.
 
-Don't forget to add `::1 openshot.org www.openshot.org` in _/etc/hosts_ to disable the OpenShot mouchard.
+Don't forget to add `::1 openshot.org www.openshot.org google-analytics.com www.google-analytics.com` to _/etc/hosts_ to disable the OpenShot telemetry.
 
 ## Copyright
 
-- Current version: 1.2.0 (07/07/2026)
-- Compatibility: Qt 5.10..5.15 / 6.0..6.11
+- Current version: 2.0.0 (01/01/2027)
+- Compatibility: Qt 5.10..5.15 / 6.0..6.12
 - Links: [luigifab.fr](https://www.luigifab.fr/gtkqt/globalqss) - [github.com](https://github.com/luigifab/globalqss) - [ppa/dpa](https://launchpad.net/~luigifab/+archive/ubuntu/packages)
 
 This program is provided under the terms of the **GNU GPLv2+** license.\
